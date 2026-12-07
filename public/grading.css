@@ -253,3 +253,17 @@
   border-top: 1px solid #ddd;
   margin: 16px 0;
 }
+
+.pdf-export {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pdf-date {
+  padding: 8px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font: inherit;
+}
