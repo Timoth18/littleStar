@@ -849,6 +849,25 @@ app.get("/export-pdf/:studentClassId", requireAuth, async (req, res) => {
     }
 
     // ----------------------------------------
+    // Report date: picked by the user (?date=YYYY-MM-DD), else today.
+    // Formatted in UTC so the picked day never shifts with server timezone.
+    // ----------------------------------------
+    const dateFormat = { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' };
+    let reportDate = null;
+    const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(req.query.date || ""));
+    if (dateMatch) {
+      const [, y, m, d] = dateMatch.map(Number);
+      const candidate = new Date(Date.UTC(y, m - 1, d));
+      if (candidate.getUTCFullYear() === y && candidate.getUTCMonth() === m - 1 && candidate.getUTCDate() === d) {
+        reportDate = candidate;
+      }
+    }
+    if (!reportDate) {
+      const now = new Date();
+      reportDate = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+    }
+
+    // ----------------------------------------
     // 5️⃣ Render HTML (EJS → string)
     // ----------------------------------------
     const html = await renderView(req.app, "report-card", {
@@ -861,8 +880,8 @@ app.get("/export-pdf/:studentClassId", requireAuth, async (req, res) => {
       fontBold,
       fontItalic,
       fontBoldItalic,
-      exportDateEN: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' }),
-      exportDateID: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })
+      exportDateEN: reportDate.toLocaleDateString('en-GB', dateFormat),
+      exportDateID: reportDate.toLocaleDateString('id-ID', dateFormat)
     });
 
     // ----------------------------------------

@@ -77,7 +77,11 @@
         <p id="s-age"></p>
         <p id="s-contactname"></p>
         <p id="s-contactnumber"></p>
-        <button id="downloadPdfBtn" class="pdf-button" >Download PDF</button>
+        <div class="pdf-export">
+          <label for="pdfDate">Report date</label>
+          <input type="date" id="pdfDate" class="pdf-date" />
+          <button id="downloadPdfBtn" class="pdf-button" >Download PDF</button>
+        </div>
       </div>
       
       <hr class="divider hidden" id="divider">
@@ -103,6 +107,22 @@
   }, 1800);
 }
 
+  // --- PDF DATE PICKER (defaults to today, local time) ---
+  const pdfDate = document.getElementById("pdfDate");
+  function todayISO() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+  pdfDate.value = todayISO();
+
+  document.getElementById("downloadPdfBtn").addEventListener("click", () => {
+    const studentClassId = hiddenInput.dataset.studentclassid;
+    if (!studentClassId) return;
+    const date = pdfDate.value || todayISO();
+    window.location.href = `/export-pdf/${studentClassId}?date=${encodeURIComponent(date)}`;
+  });
+
   // --- OPEN & CLOSE DROPDOWN ---
   trigger.addEventListener("click", () => {
     options.style.display = options.style.display === "block" ? "none" : "block";
@@ -121,11 +141,6 @@
       const studentClassId = opt.dataset.studentclassid;  
       const studentId = opt.dataset.studentid;
   
-  document.getElementById("downloadPdfBtn").addEventListener("click", () => {
-    const studentId = document.getElementById("studentSelect").value;
-    window.location.href = `/export-pdf/${studentClassId}`;
-  });
-    
       // Update UI
       trigger.textContent = opt.textContent;
       hiddenInput.value = studentId;
