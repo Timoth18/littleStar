@@ -346,9 +346,8 @@
 <script>
   // Pin the grading scale box (Skala Penilaian) to the bottom of page 1.
   // The server calls this after fonts load, just before printing the PDF.
-  // If the notes also fit on page 1, the scale box moves below them so it
-  // is still the last thing on the page. If page 1 is already full, or the
-  // scale box is not on page 1, nothing changes.
+  // The notes (Catatan Umum) stay after the scale box, so they start on page 2.
+  // If page 1 is already full, or the scale box is not on page 1, nothing changes.
   window.fitFirstPage = function () {
     // A4 at 96dpi minus the @page margins (24px top/bottom, 32px left/right)
     var PAGE_H = 1123 - 48;
@@ -356,7 +355,6 @@
     var SAFETY = 12;  // leave a little room for rounding differences
 
     var scale = document.querySelector('.keterangan-box');
-    var notes = document.querySelector('.notes-wrapper');
     if (!scale) return 0;
 
     var body = document.body;
@@ -368,9 +366,6 @@
 
     var slack = 0;
     if (bottomOf(scale) <= PAGE_H) {
-      if (notes && bottomOf(notes) <= PAGE_H) {
-        notes.parentNode.insertBefore(scale, notes.nextSibling);
-      }
       slack = Math.floor(PAGE_H - SAFETY - bottomOf(scale));
       if (slack > 0) {
         scale.style.marginTop = (parseFloat(getComputedStyle(scale).marginTop) + slack) + 'px';
