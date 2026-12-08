@@ -913,6 +913,9 @@ app.get("/export-pdf/:studentClassId", requireAuth, async (req, res) => {
     const page = await browser.newPage();
     await page.setContent(html, { waitUntil: "networkidle0" })
     await page.evaluateHandle('document.fonts.ready');
+    // Measure with print styles and spread spare space on page 1 (see report-card.ejs)
+    await page.emulateMediaType('print');
+    await page.evaluate(() => window.fitFirstPage && window.fitFirstPage());
 
     const pdfBuffer = await page.pdf({
       format: "A4",

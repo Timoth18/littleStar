@@ -343,6 +343,67 @@
     </div>
   </div>
     <% } %>
+<script>
+  // Stretch the spacing on page 1 so it looks full.
+  // The server calls this after fonts load, just before printing the PDF.
+  // It measures how much empty space is left at the bottom of page 1 and
+  // spreads it over the score rows and the gaps between sections. If the
+  // content already fills (or overflows) page 1, nothing changes.
+  window.fitFirstPage = function () {
+    // A4 at 96dpi minus the @page margins (24px top/bottom, 32px left/right)
+    var PAGE_H = 1123 - 48;
+    var PAGE_W = 794 - 64;
+    var SAFETY = 16;          // leave a little room for rounding differences
+    var MAX_ROW_EXTRA = 22;   // most extra height a single table row can get
+    var MAX_GAP_EXTRA = 28;   // most extra space a gap between sections can get
+
+    var body = document.body;
+    var oldWidth = body.style.width;
+    body.style.width = PAGE_W + 'px';  // measure at the printed width
+
+    var bottomOf = function (el) {
+      return el ? el.getBoundingClientRect().bottom + window.scrollY : 0;
+    };
+    var scale = document.querySelector('.keterangan-box');
+    var notes = document.querySelector('.notes-wrapper');
+    var scaleBottom = bottomOf(scale);
+    var notesBottom = bottomOf(notes);
+
+    // Fill up to the notes if they already fit on page 1, else up to the scale box.
+    var anchor = notesBottom && notesBottom <= PAGE_H ? notesBottom : scaleBottom;
+    var slack = PAGE_H - SAFETY - anchor;
+    if (!scale || anchor > PAGE_H || slack <= 0) {
+      body.style.width = oldWidth;
+      return 0;
+    }
+
+    var rows = document.querySelectorAll('table tbody tr');
+    var rowExtra = rows.length ? Math.min(MAX_ROW_EXTRA, Math.floor(slack / rows.length)) : 0;
+    rows.forEach(function (tr) {
+      tr.querySelectorAll('td').forEach(function (td) {
+        var cs = getComputedStyle(td);
+        td.style.paddingTop = (parseFloat(cs.paddingTop) + rowExtra / 2) + 'px';
+        td.style.paddingBottom = (parseFloat(cs.paddingBottom) + rowExtra / 2) + 'px';
+      });
+    });
+    slack -= rowExtra * rows.length;
+
+    // Whatever is left goes to the gaps between the page-1 sections.
+    var gaps = [document.querySelector('.profile-box'), document.querySelector('.section-title'),
+                document.querySelector('table'), scale];
+    if (notesBottom && notesBottom <= PAGE_H) gaps.push(document.querySelector('.notes .section-title'));
+    gaps = gaps.filter(Boolean);
+    var gapExtra = Math.min(MAX_GAP_EXTRA, Math.floor(slack / gaps.length));
+    if (gapExtra > 0) {
+      gaps.forEach(function (el) {
+        el.style.marginTop = (parseFloat(getComputedStyle(el).marginTop) + gapExtra) + 'px';
+      });
+    }
+
+    body.style.width = oldWidth;
+    return rowExtra;
+  };
+</script>
 </body>
 </html>
 
