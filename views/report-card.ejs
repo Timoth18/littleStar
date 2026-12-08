@@ -33,10 +33,17 @@
       font-style: italic;
     }
 
+    /* Page margins come from @page so every page (not just the first) gets them */
+    @page {
+      size: A4;
+      margin: 24px 32px;
+    }
+
     body {
       font-family: "ComicSans", "Arial Rounded MT Bold", sans-serif;
       background: #ffffff;
-      padding: 40px;
+      margin: 0;
+      padding: 0;
       color: #444;
     }
 
@@ -60,10 +67,10 @@
     h2.description
      {
       text-align: left;
-      font-size: 16px;
+      font-size: 15px;
       color: gray;
-      margin-bottom: 10px;
-      margin-top: 5px;
+      margin-bottom: 6px;
+      margin-top: 0;
       text-shadow: 1px 1px #fff;
     }
 
@@ -71,47 +78,47 @@
       background: #fff;
       border: 3px solid #ffd28a;
       border-radius: 12px;
-      padding: 20px;
-      margin: 5px auto;
+      padding: 12px 20px;
+      margin: 8px auto 0;
       width: 90%;
-      font-size: 16px;
+      font-size: 15px;
     }
 
-     .keterangan-box {
-      align-self: left;
+    /* Grading scale legend: compact, sits right under the scores table */
+    .keterangan-box {
       background: #fff;
       border: 2px dashed #ffb347;
       border-radius: 12px;
-      padding: 20px;
-      margin-top: 30px;
-      width: fit-content;
-      font-size: 16px;
-      margin-top : 20px;
-      page-break-before: always;
-      break-before: page;
+      padding: 10px 16px;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .scale-list {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      justify-content: start;
+      column-gap: 32px;
+      row-gap: 2px;
     }
 
     .profile-row {
-      margin-bottom: 6px;
+      margin-bottom: 3px;
     }
 
     .section-title {
-      font-size: 24px;
+      font-size: 22px;
       color: #4a90e2;
-      margin-top: 30px;
+      margin-top: 16px;
+      margin-bottom: 0;
       border-bottom: 3px dashed #4a90e2;
-      padding-bottom: 5px;
-    }
-
-    .table-and-keterangan {
-      break-inside: avoid;
-      page-break-inside: avoid;
+      padding-bottom: 4px;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 20px;
+      margin-top: 10px;
       background: #fff;
       border-radius: 8px;
       overflow: hidden;
@@ -120,14 +127,19 @@
 
     th {
       background: #ffdf91;
-      font-size: 18px;
-      padding: 12px;
+      font-size: 16px;
+      padding: 6px;
       text-align: center;
     }
 
     td {
-      padding: 10px;
-      font-size: 16px;
+      padding: 5px 10px;
+      font-size: 14px;
+    }
+
+    tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
 
     .category-row {
@@ -144,12 +156,17 @@
 
     td.stars {
       text-align: center;
+      line-height: 1;
+    }
+
+    td.stars svg {
+      vertical-align: middle;
     }
 
     .notes-box {
       background: #fff;
       border: 2px dashed #ffb347;
-      margin-top: 20px;
+      margin-top: 10px;
       padding-left: 20px;
       padding-right: 20px;
       border-radius: 10px;
@@ -171,7 +188,7 @@
     }
 
     .header-logo {
-      height: 140px;
+      height: 110px;
       flex-shrink: 0;
     }
 
@@ -197,7 +214,7 @@
     }
 
     .notes {
-      padding-top : 20px;
+      padding-top: 0;
     }
 
       </style>
@@ -285,21 +302,25 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="#ffb400" xmlns="http://www.w3.org/2000/svg">
         <polygon points="12,2 15,9 22,9 16,14 18,22 12,17 6,22 8,14 2,9 9,9"/>
       </svg> Assessment Scale :</h2>
+    <div class="scale-list">
     <div class="profile-row">1 = Needs Intensive Support</div>
     <div class="profile-row">2 = Needs Stimulation</div>
     <div class="profile-row">3 = Beginning to Develop</div>
     <div class="profile-row">4 = Developing Well</div>
     <div class="profile-row">5 = Developing Very Well</div>
+    </div>
     <% } else { %>
     <h2 class="description">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="#ffb400" xmlns="http://www.w3.org/2000/svg">
         <polygon points="12,2 15,9 22,9 16,14 18,22 12,17 6,22 8,14 2,9 9,9"/>
       </svg> Skala Penilaian :</h2>
+    <div class="scale-list">
     <div class="profile-row">1 = Perlu Pendampingan Intensif</div>
     <div class="profile-row">2 = Perlu Stimulasi</div>
     <div class="profile-row">3 = Mulai Berkembang</div>
     <div class="profile-row">4 = Berkembang Baik</div>
     <div class="profile-row">5 = Berkembang Sangat Baik</div>
+    </div>
     <% } %>
   </div>
 </div>
